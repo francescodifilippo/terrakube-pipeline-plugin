@@ -18,19 +18,13 @@ jobs:
       with:
         path: provider
 
-    - name: Resolve IaC core ref
+    - name: Resolve pinned IaC core ref
       id: core-ref
       shell: bash
-      env:
-        CANDIDATE: ${{ github.head_ref || github.ref_name }}
-        OWNER: ${{ github.repository_owner }}
       run: |
-        core_url="https://github.com/$OWNER/iac-pipeline-api-plugin.git"
-        if git ls-remote --exit-code --heads "$core_url" "$CANDIDATE" >/dev/null 2>&1; then
-          echo "ref=$CANDIDATE" >> "$GITHUB_OUTPUT"
-        else
-          echo "ref=main" >> "$GITHUB_OUTPUT"
-        fi
+        sha=$(cat provider/.github/iac-core.sha)
+        [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+        echo "ref=$sha" >> "$GITHUB_OUTPUT"
 
     - name: Checkout IaC Pipeline API
       uses: actions/checkout@v7
